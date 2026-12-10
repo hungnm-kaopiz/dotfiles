@@ -114,18 +114,6 @@ type = "plugin_action"
 command = "annotate.last"
 description = "Annotate: review the agent's last reply"
 
-[[keys.command]]
-key = "prefix+shift+f"
-type = "plugin_action"
-command = "herdr-file-viewer.open-file-viewer"
-description = "File viewer in a split"
-
-[[keys.command]]
-key = "prefix+alt+f"
-type = "plugin_action"
-command = "herdr-file-viewer.open-file-viewer-tab"
-description = "File viewer in its own tab"
-
 [theme]
 name = "catppuccin"
 
