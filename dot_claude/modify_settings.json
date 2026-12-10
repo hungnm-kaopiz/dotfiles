@@ -38,7 +38,7 @@ printf '%s' "$current" | jq --indent 2 '
   },
   "theme": "dark",
   "sandbox": {
-    "enabled": true,
+    "enabled": false,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": []
   },
