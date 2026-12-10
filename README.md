@@ -120,7 +120,7 @@ On Ubuntu, `bat` is installed as `batcat` and `fd` as `fdfind`; the setup links 
 | `~/.config/zed/`                      | Zed settings + keymap                  |
 | `~/.config/herdr/config.toml`         | herdr                                  |
 | `~/.config/inshellisense/rc.toml`     | inshellisense                          |
-| `~/.config/ccstatusline/settings.json`| Claude Code status line                |
+| `~/.config/claude/statusline.sh`      | Claude Code status line                |
 | `~/.gitconfig`                        | Git config (delta, templates)          |
 
 ## Daily use
@@ -224,6 +224,22 @@ The quick start leaves you with no git identity, because the account data is loc
    git config --get core.sshCommand
    ```
 
+### Pin a repo to an account by remote URL (override the directory)
+
+A repo can need a different account than the directory it lives in (e.g. a work repo cloned under
+a personal account's directory). Add a `remotes` list to that account; any repo with a matching remote URL uses the
+account's key and email, wherever it lives (`hasconfig:remote.*.url:`, needs git >= 2.36). These rules
+come after every `dir` rule, so they win:
+
+```toml
+[data.git.accounts.work]
+remotes = ["ssh://git@gitlab.example.com:7999/**", "git@github.com:work-org/**"]
+```
+
+`git clone` itself runs before the repo exists, so it uses the default account's key: that is fine when
+the repo belongs to the default account. Otherwise clone with
+`git -c core.sshCommand='ssh -i ~/.ssh/<key> -o IdentitiesOnly=yes' clone <url>`.
+
 Repos cloned outside every account directory use the `default` account. Do not clone a repo into the
 wrong account directory: it would use that account's key and email.
 
@@ -255,7 +271,7 @@ dotfiles/
 │   ├── lazygit/config.yml                 # → Lazygit
 │   ├── starship.toml                      # → Starship prompt
 │   ├── zed/                               # → Zed
-│   ├── herdr/ inshellisense/ ccstatusline/
+│   ├── herdr/ inshellisense/ claude/
 ├── packages/
 │   ├── ubuntu.txt                         # Apt packages list
 │   └── fedora.txt                         # Dnf packages list
