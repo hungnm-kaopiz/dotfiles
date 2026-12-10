@@ -121,6 +121,7 @@ On Ubuntu, `bat` is installed as `batcat` and `fd` as `fdfind`; the setup links 
 | `~/.config/herdr/config.toml`         | herdr                                  |
 | `~/.config/inshellisense/rc.toml`     | inshellisense                          |
 | `~/.config/claude/statusline.sh`      | Claude Code status line                |
+| `~/.pi/agent/extensions/statusline.ts`| Pi status line (+ Codex 5h/7d)       |
 | `~/.gitconfig`                        | Git config (delta, templates)          |
 
 ## Daily use
