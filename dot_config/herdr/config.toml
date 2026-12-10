@@ -96,24 +96,6 @@ type = "plugin_action"
 command = "persiyanov.reviewr.toggle"
 description = "Toggle diff review pane"
 
-[[keys.command]]
-key = "prefix+a"
-type = "plugin_action"
-command = "annotate.capture"
-description = "Annotate selected terminal text"
-
-[[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "annotate.review"
-description = "Annotate: review uncommitted changes"
-
-[[keys.command]]
-key = "prefix+alt+a"
-type = "plugin_action"
-command = "annotate.last"
-description = "Annotate: review the agent's last reply"
-
 [theme]
 name = "catppuccin"
 
