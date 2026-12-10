@@ -41,10 +41,8 @@ command = "herdr worktree create --prompt --open --tabs shell"
 
 [[keys.command]]
 key = "prefix+g"
-type = "popup"
-command = "lazygit"
-width = "85%"
-height = "85%"
+description = "Open lazygit in a new tab at focused pane's cwd"
+command = "sh -c 'cwd=\"$(herdr pane current | jq -r .result.pane.cwd)\"; p=\"$(herdr tab create --cwd \"$cwd\" --label lazygit --focus | jq -r .result.root_pane.pane_id)\"; herdr pane run \"$p\" lazygit'"
 
 [[keys.command]]
 key = "prefix+shift+c"
