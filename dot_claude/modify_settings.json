@@ -3,47 +3,51 @@
 set -e
 current=$(cat)
 [ -n "$current" ] || current='{}'
-printf '%s' "$current" | jq --indent 2 '. * $managed' --argjson managed "$(cat <<'JSON'
+# `*` replaces arrays, so the arrays below are unioned instead: rules added from the UI survive.
+# Entries after `-` are retired rules, dropped on apply.
+printf '%s' "$current" | jq --indent 2 '
+  . as $cur
+  | . * $managed
+  | .permissions.allow = ((($cur.permissions.allow // []) + $managed.permissions.allow | unique) - ["Bash(herdr-app do tab.rename:*)", "Bash(herdr tab rename:*)", "Bash(herdr-tab-name:*)"])
+  | .sandbox.excludedCommands = ((($cur.sandbox.excludedCommands // []) + $managed.sandbox.excludedCommands | unique) - ["herdr-app do tab.rename:*", "herdr tab rename:*", "herdr-tab-name:*"])
+' --argjson managed "$(cat <<'JSON'
 {
+  "permissions": {
+    "allow": []
+  },
   "attribution": {
     "commit": "",
     "pr": ""
   },
-  "model": "opus",
+  "model": "sonnet",
   "modelSettings": {
     "claude-sonnet-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": 500000
     },
     "claude-opus-5-5": {
-      "effortLevel": "medium"
+      "effortLevel": "medium",
+      "autoCompactWindow": 500000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 500000
     }
   },
   "theme": "dark",
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": []
+  },
   "autoUpdatesChannel": "latest",
   "statusLine": {
     "type": "command",
-    "command": "ccstatusline",
+    "command": "~/.config/claude/statusline.sh",
     "padding": 0,
     "refreshInterval": 10
   },
   "enabledPlugins": {
-    "image-view@claude-image-view": true,
-    "skins@hellosverre-mods": true,
     "mcp-image-viewer@anthropic-plugin-directory": true
-  },
-  "extraKnownMarketplaces": {
-    "claude-image-view": {
-      "source": {
-        "source": "github",
-        "repo": "jarrodwatts/claude-image-view"
-      }
-    },
-    "hellosverre-mods": {
-      "source": {
-        "source": "github",
-        "repo": "hellosverre/claude-skins"
-      }
-    }
   }
 }
 JSON
