@@ -15,6 +15,9 @@ printf '%s' "$current" | jq --indent 2 '
   "permissions": {
     "allow": []
   },
+  "env": {
+    "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG": "1"
+  },
   "attribution": {
     "commit": "",
     "pr": ""
