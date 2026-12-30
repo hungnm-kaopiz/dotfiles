@@ -1,5 +1,5 @@
 #!/bin/sh
-# Merge the keys below into ~/.claude/settings.json; Claude Code and tools like Orca own everything else (hooks, prompt state).
+# Merge the keys below into ~/.claude/settings.json; Claude Code and other tools own everything else (hooks, prompt state).
 set -e
 current=$(cat)
 [ -n "$current" ] || current='{}'
