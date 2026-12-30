@@ -1,0 +1,8 @@
+{
+  "title": "Open in Editor",
+  "place": "none",
+  "overlay": { "kind": "popup", "width": 164, "height": 76, "frame": "none" },
+  "palette": [
+    { "title": "Open in Editor", "command": "mod.open", "args": { "name": "open-in-editor" }, "words": "ide workspace project zed vscode" }
+  ]
+}
