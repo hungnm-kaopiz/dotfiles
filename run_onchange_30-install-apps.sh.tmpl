@@ -226,25 +226,6 @@ EOF
 {{- end }}
 fi
 
-# Orca (agent IDE) — https://www.onorca.dev/
-# The IDE's command is `orca-ide`; `orca` is the GNOME screen reader.
-if ! command -v orca-ide >/dev/null 2>&1; then
-{{- if eq .chezmoi.osRelease.id "fedora" }}
-  run_step "install orca" bash -c '
-    version=$(curl -fsSL https://api.github.com/repos/stablyai/orca/releases/latest | grep -Po "\"tag_name\": \"v\K[^\"]*") &&
-    sudo dnf install -y "https://github.com/stablyai/orca/releases/download/v${version}/orca-ide-${version}.$(uname -m).rpm"
-  '
-{{- else }}
-  run_step "install orca" bash -c '
-    version=$(curl -fsSL https://api.github.com/repos/stablyai/orca/releases/latest | grep -Po "\"tag_name\": \"v\K[^\"]*") &&
-    d=$(mktemp -d) &&
-    curl -fsSL -o "$d/orca.deb" \
-      "https://github.com/stablyai/orca/releases/download/v${version}/orca-ide_${version}_$(dpkg --print-architecture).deb" &&
-    sudo apt-get install -y "$d/orca.deb"
-  '
-{{- end }}
-fi
-
 # Google Chrome
 if ! command -v google-chrome >/dev/null 2>&1; then
 {{- if eq .chezmoi.osRelease.id "fedora" }}

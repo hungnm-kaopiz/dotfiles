@@ -17,7 +17,7 @@ This will:
 3. Run the install scripts, in order:
    1. `10-install-apt` / `10-install-dnf`: system packages, eza, locale, zsh as login shell
    2. `20-install-tools`: Docker, atuin, starship, lazygit, lazydocker, Claude Code, Cursor Agent, herdr, omp, Monaspace NerdFonts, mise (node, bun, pnpm, uv), claude-swap, pi
-   3. `30-install-apps`: fcitx5-lotus, Ghostty, Flameshot, VS Code, GNOME extras, Zed, Cursor, Orca, Chrome, DBeaver
+   3. `30-install-apps`: fcitx5-lotus, Ghostty, Flameshot, VS Code, GNOME extras, Zed, Cursor, Chrome, DBeaver
 
 Each script is a `run_onchange_` script: it runs again only when its rendered content changes. A failed step
 prints a warning and the script carries on.
@@ -91,7 +91,6 @@ take effect.
 | **VS Code**           | Code editor                         | Microsoft apt repo     | Microsoft yum repo           |
 | **Zed**               | Code editor (preview)               | Official script        | Official script              |
 | **Cursor**            | AI code editor                      | Cursor apt repo        | Cursor yum repo              |
-| **Orca**              | Agent IDE (`orca-ide`)              | GitHub release `.deb`  | GitHub release `.rpm`        |
 | **Chrome**            | Web browser                         | `.deb`                 | `.rpm`                       |
 | **DBeaver CE**        | Database GUI                        | DBeaver apt repo       | `.rpm`                       |
 | **Postman**           | API client                          | snap                   | Official tarball (`~/.local/opt`) |
