@@ -123,14 +123,16 @@ NOW_EPOCH="$(date +%s)"
        elif $size > 0 then (($cu_sum * 100) / $size)
        else 0 end) as $pct |
       ([0, ([100, $pct] | min)] | max) as $clamped |
-      (if $size > 0 then (($clamped * $size / 100) | round) else $cu_sum end) as $used |
+      # used_percentage is relative to the auto-compact window, not context_window_size,
+      # so the token count must come from the token fields, never from pct * size.
+      (.context_window.total_input_tokens // $cu_sum) as $used |
       (($clamped * 12 / 100) | round) as $filled |
       (if $clamped >= 85 then "crit"
        elif $clamped >= 60 then "warn"
        else "ok" end),
       ("▰" * $filled),
       ("▱" * (12 - $filled)),
-      (if $size > 0 then ($used | fmt_tokens) + "/" + ($size | fmt_tokens) + " (" + ($clamped | fmt_pct) + ")" else ($clamped | fmt_pct) end)
+      (($used | fmt_tokens) + " (" + ($clamped | fmt_pct) + " to compact)")
     else
       "ok", "", "", ""
     end
