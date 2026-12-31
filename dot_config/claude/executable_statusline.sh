@@ -21,6 +21,14 @@ C_CRIT=$'\x1b[38;2;247;118;142m'  # #f7768e (Red)
 
 NOW_EPOCH="$(date +%s)"
 
+# Configured auto-compact window for the current model; 0 when unset, "auto" or unreadable
+COMPACT_WINDOW="$(jq -n --argjson input "$INPUT" '
+  input as $s | (($input.model.id // "") | sub("\\[1m\\]$"; "")) as $id |
+  ($s.modelSettings[$id].autoCompactWindow // $s.autoCompactWindow) |
+  if type == "number" then . else 0 end
+' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null)" || COMPACT_WINDOW=0
+[[ "$COMPACT_WINDOW" =~ ^[0-9]+$ ]] || COMPACT_WINDOW=0
+
 # Single-pass jq extraction & formatting
 {
   IFS= read -r MODEL
@@ -46,7 +54,7 @@ NOW_EPOCH="$(date +%s)"
   IFS= read -r WK_LEVEL
   IFS= read -r WK_PCT
   IFS= read -r WK_RESET
-} < <(jq -r --arg home "$HOME" --argjson now "$NOW_EPOCH" '
+} < <(jq -r --arg home "$HOME" --argjson now "$NOW_EPOCH" --argjson window "$COMPACT_WINDOW" '
   def fmt_pct: (. | round | tostring) + "%";
 
   # 220K, 1M, 1.5M (no trailing .0)
@@ -118,21 +126,22 @@ NOW_EPOCH="$(date +%s)"
       (.context_window.context_window_size // 0) as $size |
       (.context_window.current_usage // {}) as $cu |
       (($cu.input_tokens // 0) + ($cu.cache_creation_input_tokens // 0) + ($cu.cache_read_input_tokens // 0)) as $cu_sum |
-      (if .context_window.used_percentage != null then (.context_window.used_percentage | tonumber)
-       elif .context_window.remaining_percentage != null then (100 - (.context_window.remaining_percentage | tonumber))
-       elif $size > 0 then (($cu_sum * 100) / $size)
-       else 0 end) as $pct |
-      ([0, ([100, $pct] | min)] | max) as $clamped |
-      # used_percentage is relative to the auto-compact window, not context_window_size,
-      # so the token count must come from the token fields, never from pct * size.
       (.context_window.total_input_tokens // $cu_sum) as $used |
+      # Shown as used/context/compact. The percentage, bar and color are relative to the compact
+      # window when one is configured. used_percentage is only a fallback: its base varies by session.
+      ($window > 0 and ($size == 0 or $window < $size)) as $has_compact |
+      (if $has_compact then $window else $size end) as $limit |
+      (if $limit > 0 then (($used * 100) / $limit)
+       else ((.context_window.used_percentage // 0) | tonumber) end) as $pct |
+      ([0, ([100, $pct] | min)] | max) as $clamped |
       (($clamped * 12 / 100) | round) as $filled |
       (if $clamped >= 85 then "crit"
        elif $clamped >= 60 then "warn"
        else "ok" end),
       ("▰" * $filled),
       ("▱" * (12 - $filled)),
-      (($used | fmt_tokens) + " (" + ($clamped | fmt_pct) + " to compact)")
+      (([$used] + (if $size > 0 then [$size] else [] end) + (if $has_compact then [$window] else [] end)
+        | map(fmt_tokens) | join("/")) + " (" + ($clamped | fmt_pct) + ")")
     else
       "ok", "", "", ""
     end
