@@ -128,11 +128,18 @@ COMPACT_WINDOW="$(jq -n --argjson input "$INPUT" '
       (($cu.input_tokens // 0) + ($cu.cache_creation_input_tokens // 0) + ($cu.cache_read_input_tokens // 0)) as $cu_sum |
       (.context_window.total_input_tokens // $cu_sum) as $used |
       # Shown as used/context/compact. The percentage, bar and color are relative to the compact
-      # window when one is configured. used_percentage is only a fallback: its base varies by session.
-      ($window > 0 and ($size == 0 or $window < $size)) as $has_compact |
-      (if $has_compact then $window else $size end) as $limit |
-      (if $limit > 0 then (($used * 100) / $limit)
-       else ((.context_window.used_percentage // 0) | tonumber) end) as $pct |
+      # window. A running session can ignore the configured window, and used_percentage reveals it:
+      # when it matches the full context rather than the configured window, drop the compact part.
+      (if .context_window.used_percentage != null then (.context_window.used_percentage | tonumber) else null end) as $reported |
+      ($window > 0 and ($size == 0 or $window < $size)) as $configured |
+      (if $configured and $size > 0 and $reported != null then
+         ([100, ($used * 100 / $window)] | min) as $by_window | ($used * 100 / $size) as $by_size |
+         ($by_window - $by_size) < 3 or (($reported - $by_window) | fabs) <= (($reported - $by_size) | fabs)
+       else $configured end) as $has_compact |
+      (if $has_compact then ($used * 100 / $window)
+       elif $reported != null then $reported
+       elif $size > 0 then ($used * 100 / $size)
+       else 0 end) as $pct |
       ([0, ([100, $pct] | min)] | max) as $clamped |
       (($clamped * 12 / 100) | round) as $filled |
       (if $clamped >= 85 then "crit"
